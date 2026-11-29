@@ -37,7 +37,7 @@ Method, statistics and caveats are in [`research/README.md`](research/README.md)
 
 - **Orbits:** [CelesTrak](https://celestrak.org) (active satellites, decaying objects, SATCAT), refreshed by a scheduled GitHub Action.
 - **Prediction windows:** [The Aerospace Corporation](https://aerospace.org/reentries) where they publish one. Otherwise our own
-  estimate: SGP4 with the orbit's drag term, ±20% of the time left.
+  estimate: SGP4 with the orbit's drag term, corrected against our own track record, because it ran late (see pipeline/update.py).
 - **Population:** JRC [GHS-POP 2020](https://human-settlement.emergency.copernicus.eu/) (CC BY 4.0), summed to 0.25°.
 - **Finds:** [ESA re-entry portal, recovered debris](https://reentry.esoc.esa.int/home/recovereddebris) (snapshot of 24 Oct 2026),
   plus a 16-language news search (`research/extra_events.csv`).

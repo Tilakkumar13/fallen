@@ -26,6 +26,12 @@ NY, NX = POP.shape; RES = 180 / NY
 LAT_C = 90 - (np.arange(NY) + .5) * RES
 
 
+
+# Calibration of our own decay estimate, fitted on docs/data/track.json (Nov 2026: 1,960 forecasts, 65 objects that came down).
+# The SGP4 drag-term estimate runs late, and more so as re-entry gets close. For each range of predicted time left:
+# (upper bound in hours, centre, half-width), as fractions of the predicted time left, from the 10th-90th percentile of actual/predicted.
+CALIBRATION = [(48, 0.32, 0.31), (120, 0.42, 0.34), (float('inf'), 0.61, 0.38)]
+
 def get(url, tries=3):
     for k in range(tries):
         try:
@@ -274,13 +280,19 @@ def main():
         c = cat.get(nid, {})
         if c.get("DECAY_DATE"): continue
         ours = decay_estimate(sat, now)
-        ours_half = max(1.0, 0.2 * (ours - now).total_seconds() / 3600) if ours else None
+        if ours:
+            left_h = (ours - now).total_seconds() / 3600                      # corrected with CALIBRATION, see the top of the file
+            mid, half = next((m, h) for top, m, h in CALIBRATION if left_h < top)
+            ours = now + timedelta(hours=mid * left_h)
+            ours_half = max(1.0, half * left_h)
+        else:
+            ours_half = None
         if nid in preds:
             t0, half = preds[nid]; src = {"label": "The Aerospace Corporation", "url": f"https://aerospace.org/reentries/{nid}"}
         else:
             t0, half = ours, ours_half
             if t0 is None or t0 < now: continue
-            src = {"label": "Our estimate: SGP4 with the TLE drag term, ±20% of time left", "url": None}
+            src = {"label": "Our estimate: SGP4 with the TLE drag term, corrected against our own track record", "url": None}
         record(track, nid, name, c.get("OBJECT_TYPE"), now, (t0, half) if nid in preds else None, (ours, ours_half) if ours else None)
         if t0 + timedelta(hours=half) < now: continue
         inc = sat.inclo * 180 / math.pi

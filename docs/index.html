@@ -54,6 +54,63 @@ a { color: var(--link-dark); text-decoration: none; } a:hover { text-decoration:
 .pill.ghost { background: transparent; color: var(--link-dark) !important; box-shadow: inset 0 0 0 1px var(--link-dark); }
 .more::after { content: " \203A"; }
 
+/* the sky is next */
+.sky-sec { padding-block: 120px; background: radial-gradient(120% 70% at 50% 0%, #0d1626 0%, #000 62%); }
+.sky-sec .stats, .falls .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px; }
+.sky-sec .st { border-radius: 28px; background: var(--card-dark); padding: 30px; min-width: 0; }
+.sky-sec .st .n { font-size: clamp(40px, 5vw, 64px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.sky-sec .st .n small { font-size: .4em; font-weight: 600; color: var(--on-dark-2); letter-spacing: -.01em; }
+.sky-sec .st p { color: var(--on-dark-2); margin: 12px 0 0; font-size: 17px; }
+.sky-sec .arrow { color: var(--on-dark-2); font-weight: 600; margin: 0 .15em; }
+.sky-note { color: #86868b; font-size: 14px; line-height: 1.5; margin: 14px 0 0; max-width: 60em; }
+.falls { margin-top: 70px; }
+.falls h3 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.1; font-weight: 700; letter-spacing: -.005em; margin: 0; text-wrap: balance; }
+.falls .math { margin-top: 20px; border-radius: 28px; background: linear-gradient(135deg, #1f1209, #161617 55%); padding: 30px; }
+.falls .math .eq { font: 700 clamp(24px, 3.4vw, 40px)/1.15 var(--sans); letter-spacing: -.02em; }
+.falls .math p { color: var(--on-dark-2); margin: 12px 0 0; font-size: 17px; max-width: 46em; }
+@media (max-width: 760px) { .sky-sec .stats, .falls .stats { grid-template-columns: minmax(0, 1fr); } }
+/* liability: the iceberg */
+.iceberg { margin-top: 20px; border-radius: 28px; background: var(--card-dark); padding: 32px; }
+.iceberg h3 { font-size: 28px; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+.iceberg > p { color: var(--on-dark-2); margin: 12px 0 0; font-size: 17px; max-width: 46em; }
+.iceberg ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.iceberg li { border-top: 1px solid var(--line-dark); padding-top: 14px; font-size: 15px; color: var(--on-dark-2); }
+.iceberg li b { display: block; color: var(--on-dark); font-size: 17px; margin-bottom: 4px; }
+@media (max-width: 760px) { .iceberg ul { grid-template-columns: minmax(0, 1fr); } }
+/* phones: the coming-down cards scroll sideways instead of stacking three tall cards */
+@media (max-width: 760px) {
+  .cards.cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin-inline: -22px; padding: 4px 22px 10px; scrollbar-width: none; }
+  .cards.cards::-webkit-scrollbar { display: none; }
+  .cards.cards .card { flex: 0 0 82%; scroll-snap-align: center; display: flex; }
+}
+
+/* listen: narrated tour */
+.listen { display: inline-flex; align-items: center; gap: 14px; margin-top: 22px; padding: 10px 20px 10px 10px; border-radius: 980px; border: 1px solid rgba(255,138,61,.45);
+  background: rgba(255,138,61,.08); color: var(--on-dark); cursor: pointer; font: inherit; text-align: left; transition: background .2s var(--ease), border-color .2s var(--ease); }
+.listen:hover { background: rgba(255,138,61,.16); border-color: var(--fire); }
+.listen .pl { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--fire); color: #000; flex: 0 0 auto; padding-left: 2px;
+  box-shadow: 0 0 0 0 rgba(255,138,61,.5); animation: lpulse 2.4s infinite; }
+@keyframes lpulse { 0% { box-shadow: 0 0 0 0 rgba(255,138,61,.45); } 70% { box-shadow: 0 0 0 14px rgba(255,138,61,0); } 100% { box-shadow: 0 0 0 0 rgba(255,138,61,0); } }
+@media (prefers-reduced-motion: reduce) { .listen .pl { animation: none; } }
+.listen b { display: block; font-size: 16px; font-weight: 600; letter-spacing: -.01em; } .listen small { display: block; font-size: 13px; color: var(--on-dark-2); margin-top: 2px; }
+.listens { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; } .listens .listen { margin-top: 0; }
+.listen.alt { border-color: #3a3a3c; background: rgba(255,255,255,.04); } .listen.alt:hover { border-color: #86868b; background: rgba(255,255,255,.08); }
+.listen.alt .pl { background: #f5f5f7; animation: none; }
+.tour .credit { color: #6e6e73; font-size: 11px; margin-top: 8px; }
+.tour { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 140%); z-index: 2500; width: min(860px, calc(100vw - 28px));
+  background: rgba(10, 10, 12, .92); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); border: 1px solid #333336; border-radius: 26px;
+  padding: 18px 20px 16px; box-shadow: 0 20px 60px rgba(0,0,0,.6); transition: transform .45s var(--ease); }
+.tour.on { transform: translate(-50%, 0); }
+.tour .cap { font-size: clamp(19px, 2.3vw, 27px); line-height: 1.3; font-weight: 600; letter-spacing: -.015em; min-height: 2.6em; color: #fff; text-wrap: balance; }
+.tour .cap em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tour .row { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.tour button { border: 0; cursor: pointer; background: #2c2c2e; color: #fff; font: 600 14px/1 var(--sans); border-radius: 980px; padding: 10px 16px; }
+.tour button.pp { background: var(--fire); color: #000; min-width: 92px; }
+.tour .bar { flex: 1; height: 4px; border-radius: 2px; background: #2c2c2e; overflow: hidden; } .tour .bar i { display: block; height: 100%; width: 0; background: var(--grad); transition: width .4s linear; }
+.tour .n { color: #86868b; font-size: 13px; font-variant-numeric: tabular-nums; }
+.speaking-glow { box-shadow: 0 0 0 2px rgba(255,138,61,.55), 0 0 60px rgba(255,90,54,.18) !important; transition: box-shadow .5s; }
+@media (max-width: 600px) { .tour { padding: 14px 14px 12px; border-radius: 20px; } .tour .n { display: none; } }
+
 /* nav */
 .gnav { position: fixed; inset: 0 0 auto 0; z-index: 2000; height: calc(var(--nav-h) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px);
   background: rgba(22, 22, 23, .72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
@@ -276,7 +333,7 @@ footer .row { display: flex; justify-content: space-between; gap: 18px; flex-wra
 <body>
 <nav class="gnav" aria-label="Fallen"><div class="in">
   <a class="brand" href="#top"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="#ff8a3d" stroke-width="1.6"/><path d="M3 15 L14 4" stroke="#ffd8a8" stroke-width="1.6" stroke-linecap="round"/><circle cx="14" cy="4" r="2" fill="#ff8a3d"/></svg>Fallen</a>
-  <div class="links"><a href="#next">Coming down</a><a href="#ground">On the ground</a><a href="#liability">Who pays</a><a href="#accuracy">Track record</a><a href="#how">How it works</a><a class="keep pill" style="padding:5px 12px;font-size:12px" href="#live">Live map</a></div>
+  <div class="links"><a href="#next">Coming down</a><a href="#ground">On the ground</a><a href="#sky">The sky</a><a href="#liability">Who pays</a><a href="#accuracy">Track record</a><a href="#how">How it works</a><a class="keep pill" style="padding:5px 12px;font-size:12px" href="#live">Live map</a></div>
 </div></nav>
 
 <header class="hero" id="top">
@@ -286,6 +343,7 @@ footer .row { display: flex; justify-content: space-between; gap: 18px; flex-wra
     <h1 class="grad">Fallen.</h1>
     <p class="lede">Everything coming back from orbit. Where it can land, who lives underneath, and what has already hit the ground.</p>
     <div class="ctas"><a class="pill" href="#live">Open the live map</a><a class="pill ghost" href="#how">How it works</a></div>
+    <div class="listens"><button class="listen" id="listen" type="button" aria-label="Play a 90-second audio introduction"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="tx"><b>New here? Start by listening.</b><small>What this is, and why I built it · 1:32</small></span></button><button class="listen alt" id="listen-how" type="button" aria-label="Play a one-minute guide to using the site"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="tx"><b>How to use Fallen</b><small>A quick guided tour · 1:07</small></span></button></div>
     <div class="ticker" id="ticker"><span class="dot"></span><span>Loading the sky…</span></div>
   </div>
 </header>
@@ -367,15 +425,48 @@ footer .row { display: flex; justify-content: space-between; gap: 18px; flex-wra
   </div>
 </section>
 
+<section class="sky-sec" id="sky">
+  <div class="wide">
+    <p class="eyebrow">The sky is next</p>
+    <h2 class="section-title">A million more.</h2>
+    <p class="lede">On 25 November 2026 the FCC gave SpaceX conditional approval for Starmind: up to a million satellites running AI data centres in orbit, between 500 and 2,000 km up. About <span class="num" id="sky-now">16,000</span> active satellites are in orbit today, every one of them on this site's live map. The FCC skipped a full environmental review.</p>
+
+    <div class="falls">
+      <p class="eyebrow">What falls back</p>
+      <h3>Every one of them has to come down somewhere.</h3>
+      <p class="lede">The FCC turned down SpaceX's request to retire Starmind satellites anywhere but in the atmosphere, so unless that changes, they burn up on the way down. Burning satellites don't vanish. They leave metal in the sky.</p>
+      <div class="stats">
+        <div class="st"><div class="n">30 kg</div><p>of aluminium oxide from a single 250 kg satellite burning up. It can stay in the upper atmosphere for decades (Ferreira et al., 2024).</p></div>
+        <div class="st"><div class="n">10%</div><p>of particles in the stratosphere already carry metals from re-entering spacecraft. With planned constellations, that could reach half (Murphy et al., 2023).</p></div>
+        <div class="st"><div class="n num" id="falls-30">—</div><p id="falls-30p">objects came back through the atmosphere in the last 30 days, logged by Fallen.</p></div>
+      </div>
+      <div class="math">
+        <div class="eq num">1,000,000 × 30 kg = 30,000 t</div>
+        <p>If every Starmind satellite left as much as a 250 kg satellite does, that's about 30,000 tonnes of aluminium oxide over the constellation's life, compared with 17 tonnes from everything that re-entered in 2022. Starmind's satellites will likely be heavier. Aluminium oxide helps chlorine destroy ozone, and the studies that measured it warn of significant ozone loss at megaconstellation scale.</p>
+      </div>
+      <p class="sky-note">Sources: <a href="https://www.aerotime.aero/articles/spacex-fcc-1-million-starmind-satellites">FCC decision (AeroTime)</a> · <a href="https://docs.fcc.gov/public/attachments/DA-26-113A1.txt">SpaceX filing (FCC)</a> · <a href="https://doi.org/10.1029/2024GL109280">Ferreira et al. 2024, GRL</a> · <a href="https://doi.org/10.1073/pnas.2313374120">Murphy et al. 2023, PNAS</a></p>
+    </div>
+  </div>
+</section>
+
 <section class="liab-sec" id="liability">
   <div class="wide">
     <p class="eyebrow">Who pays</p>
     <h2 class="section-title">If it hits you, someone owes you.</h2>
     <p class="lede">A 1972 UN treaty makes the country that launched an object absolutely liable for the damage it does on the ground. Every object on this site shows who that is.</p>
     <div class="stats">
-      <div class="st"><div class="n">100</div><p>countries have ratified the Liability Convention, as of 1 January 2025.</p></div>
-      <div class="st"><div class="n grad">1</div><p>claim filed in 54 years. Canada, after Cosmos 954 scattered radioactive debris in 1978. The USSR paid C$3 million in 1981.</p></div>
+      <div class="st"><div class="n">~100</div><p>countries have ratified the Liability Convention (<a href="https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/status/index.html">UN status list</a>).</p></div>
+      <div class="st"><div class="n grad">1</div><p>claim ever filed under it, in 54 years. Canada, after Cosmos 954 scattered radioactive debris in 1978. The USSR paid C$3 million in 1981.</p></div>
       <div class="st"><div class="n" id="l-unk">—</div><p id="l-unk-t">recorded finds can't be traced to any launching state, so there is no one to ask.</p></div>
+    </div>
+    <div class="iceberg">
+      <h3>One claim. Not one accident.</h3>
+      <p>The treaty only works if someone finds the debris, knows whose it is, and has a government willing to ask. Most of the time, one of those is missing, so the damage never becomes a claim. And with a million more satellites approved, there will be a lot more coming down.</p>
+      <ul>
+        <li><b>Uganda, 2023</b>Debris that Ugandan agencies say most likely belonged to SpaceX fell on the west of the country. Uganda isn't a party to the treaty, so it can't use it.</li>
+        <li><b>Kenya, December 2024</b>Rocket fragments fell in the south. Kenya is a party, but it still hasn't officially named who launched them, and there's no claim without a name.</li>
+        <li><b>Florida, March 2024</b>A part from a space station battery pallet went through a family's roof. It was American hardware on American soil, so the treaty didn't apply and they had to take it up with NASA themselves.</li>
+      </ul>
     </div>
     <div class="who"><h3>Who launched what was found</h3><div class="hb" id="l-bars"></div></div>
     <div class="claim">
@@ -392,7 +483,7 @@ footer .row { display: flex; justify-content: space-between; gap: 18px; flex-wra
   <div class="wide">
     <p class="eyebrow">Track record</p>
     <h2 class="section-title">How close were the predictions?</h2>
-    <p class="lede">Every forecast is saved. When an object comes down, we check how far off we were, next to The Aerospace Corporation's forecast.</p>
+    <p class="lede">Every forecast is saved. When an object comes down, we check how far off we were. The first version ran late: objects came down well before it said, and the closer re-entry got, the bigger the gap. Since 29 November 2026 every forecast is corrected against this record. Earlier forecasts are kept below exactly as they were.</p>
     <div id="acc-body"></div>
   </div>
 </section>
@@ -840,14 +931,27 @@ function accuracy(track) {
   const o24 = rows.filter(r => r.ours24), a24 = rows.filter(r => r.aero24), o72 = rows.filter(r => r.ours72);
   if (!rows.length) { box.innerHTML = `<div class="empty">Tracking started ${esc(new Date(track.started || Date.now()).toUTCString().slice(5, 16))}. Every prediction is saved, and once objects come down they show up here with how far off we were. The first results appear after the first re-entries, usually within a day or two.</div>`; return; }
   const h = (x) => x == null ? "–" : x < 1 ? Math.round(x * 60) + " min" : x.toFixed(1) + " h";
+  // what the same forecasts score once corrected (the calibration in pipeline/update.py, fitted on this record)
+  const CAL = [[48, .32, .31], [120, .42, .34], [Infinity, .61, .38]];
+  const fixed = (p, T) => { const made = Date.parse(p[0]), left = (Date.parse(p[1]) - made) / 3600e3, [, m, hw] = CAL.find(c => left < c[0]);
+    const err = Math.abs(made + m * left * 3600e3 - T) / 3600e3; return { err, inside: err <= Math.max(1, hw * left) }; };
+  const pick24 = (o, T) => { let b = null; for (const p of o.ours || []) { const made = Date.parse(p[0]); if (made <= T - 24 * 3600e3 && (!b || made > Date.parse(b[0]))) b = p; } return b; };
+  const after = o24.map(r => fixed(pick24(track.objects[r.nid], r.T), r.T));
+  const pct = (a) => a.length ? Math.round(100 * a.filter(x => x.inside).length / a.length) + "%" : "–";
   box.innerHTML = `<div class="stats">
-    <div class="st"><div class="n grad">${h(med(o24.map(r => r.ours24.err)))}</div><p>Typical error of our own estimate one day before re-entry (${objs(o24.length)}).</p></div>
-    <div class="st"><div class="n">${h(med(a24.map(r => r.aero24.err)))}</div><p>The Aerospace Corporation's typical error one day before (${objs(a24.length)}).</p></div>
-    <div class="st"><div class="n">${o24.length ? Math.round(100 * o24.filter(r => r.ours24.inside).length / o24.length) + "%" : "–"}</div><p>Of our one-day-out windows contained the actual re-entry time.</p></div></div>
+    <div class="st"><div class="n" style="font-size:clamp(30px,3.2vw,44px);white-space:nowrap">${h(med(o24.map(r => r.ours24.err)))}<span style="color:#86868b"> → </span><span class="grad">${h(med(after.map(x => x.err)))}</span></div><p>Typical error one day before re-entry, as first forecast and once corrected (${objs(o24.length)}).</p></div>
+    <div class="st"><div class="n" style="font-size:clamp(30px,3.2vw,44px);white-space:nowrap">${pct(o24.map(r => r.ours24))}<span style="color:#86868b"> → </span><span class="grad">${pct(after)}</span></div><p>Of one-day-out windows that contained the actual re-entry. The correction was fitted on these same objects, so new re-entries are the real test.</p></div>
+    ${a24.length ? `<div class="st"><div class="n">${h(med(a24.map(r => r.aero24.err)))}</div><p>The Aerospace Corporation's typical error one day before (${objs(a24.length)}).</p></div>` : `<div class="st"><div class="n">±12 h</div><p>is as exact as any score here can be: for most objects, CelesTrak only records the day they came down.</p></div>`}</div>
     <div class="tw"><table><thead><tr><th>Object</th><th>Came down (UTC)</th><th>Ours, 3 days before</th><th>Ours, 1 day before</th><th>Aerospace, 1 day before</th></tr></thead><tbody>
     ${rows.slice(0, 12).map(r => `<tr><td>${esc(r.name)}</td><td class="num">${new Date(r.T).toISOString().slice(0, 16).replace("T", " ")}${r.fin.half_h >= 12 ? " (day only)" : ""}</td>
       ${["ours72", "ours24", "aero24"].map(k => `<td class="num ${r[k] ? (r[k].inside ? "ok" : "miss") : ""}">${r[k] ? "off by " + h(r[k].err) : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
     <p class="small" style="color:#86868b;margin-top:14px">Actual times are The Aerospace Corporation's final post-event estimate where available, otherwise CelesTrak's decay date (day only). Green means the window contained the actual time.</p>`;
+}
+
+// ---- the sky is next
+function skySection(track) {
+  $("sky-now").textContent = (Math.round(SKY.length / 1000) * 1000).toLocaleString("en");
+  const since = Date.now() - 30 * 864e5; $("falls-30").textContent = Object.values(track.objects || {}).filter(o => o.final && Date.parse(o.final.t) > since).length;
 }
 
 // ================================================================ load
@@ -863,10 +967,76 @@ function accuracy(track) {
     try { missingMap(world); } catch (e) { console.warn("missing map", e); }
     try { liabilitySection(); } catch (e) { console.warn("liability", e); }
     buildPoints(); tick(); listView(); foundView(); landing(); accuracy(track); setInterval(tick, 1000);
+    try { skySection(track); } catch (e) { console.warn("sky", e); }
     setTimeout(() => $("loader").classList.add("done"), 400);
     try { globe(dots); } catch (e) { console.warn("globe", e); }
     const want = new URLSearchParams(location.search).get("norad"); const w = want && LIVE.find(x => String(x.norad) === want); if (w) detail(w); else if (want) { const k = SKYN.findIndex(x => x[1] === want); if (k >= 0) skyDetail(k); }
   } catch (e) { $("loader").classList.add("done"); $("v-down").innerHTML = `<div class="loading">Couldn't load the orbit data (${esc(e.message)}). Reload to try again.</div>`; console.error(e); }
+})();
+</script>
+<div class="tour" id="tour" role="region" aria-label="Narrated tour" aria-live="polite">
+  <div class="cap" id="tour-cap"></div>
+  <div class="row"><button class="pp" id="tour-pp" type="button">Pause</button><button id="tour-next" type="button">Next ›</button><div class="bar"><i id="tour-bar"></i></div><span class="n" id="tour-n"></span><button id="tour-x" type="button" aria-label="Close the tour">✕</button></div>
+  <div class="credit">Voice by ElevenLabs</div>
+  <audio id="tour-audio" preload="none"></audio>
+</div>
+<script>
+// ---- Listen: the recorded narration; each caption and scroll follows a paragraph of the audio
+(() => {
+  const btn = document.getElementById("listen"), btnHow = document.getElementById("listen-how"), tour = document.getElementById("tour"), cap = document.getElementById("tour-cap"), au = document.getElementById("tour-audio");
+  const pp = document.getElementById("tour-pp"), bar = document.getElementById("tour-bar"), num = document.getElementById("tour-n");
+  if (!btn || !au) return;
+  // [start in seconds, section to show, caption], matched to the pauses in the recording
+  const STORY = [
+    [0, "top", "A <em>million</em>. That's how many satellites one company just got permission to put over your head."],
+    [6.4, "sky", "The US regulator said yes to SpaceX: up to <em>one million</em> satellites running AI data centres in orbit. Today there are about sixteen thousand. Nobody did a full environmental review."],
+    [20.0, "live", "Satellites wear out in a few years and come back down. Every orange dot on the globe is on its way down right now."],
+    [27.6, "sky", "Fallen counted <em>64</em> objects coming back in the last thirty days, about two a day. Now picture a million."],
+    [36.2, "sky", "Burning isn't disappearing. One satellite leaves around <em>thirty kilos</em> of aluminium oxide high in the sky, the kind of metal that helps destroy the ozone layer."],
+    [48.5, "ground", "Some pieces don't burn. They land. On a family's house in Florida. In Kenya. In Uganda."],
+    [54.0, "missing", "Rich countries report what falls on them. Across much of Asia and Africa, debris often never makes the record."],
+    [61.0, "liability", "In fifty-four years, exactly <em>one</em> claim has been made under the treaty. One. Not because nothing fell. Because nobody knew whose it was, or nobody asked."],
+    [71.8, "sky", "In 2022, one small solar storm knocked up to <em>forty</em> brand-new Starlink satellites out of the sky at once. Out of a million, what does one big storm do?"],
+    [83.2, "top", "The sky belongs to everyone. Not to one company. Look up while you still can. <em>This is Fallen.</em>"],
+  ];
+  const HOW = [
+    [0, "live", "Here's how to use Fallen."],
+    [2.0, "live", "Start with the live map. Every dot is a real satellite, about sixteen thousand of them, moving in real time. <em>The orange ones are coming down.</em>"],
+    [10.3, "live", "Click any orange one. You won't get a single landing pin, because nobody can honestly predict one. You get <em>every stretch of ground</em> it can still fall on, and how many people live within 50 km of that path."],
+    [25.2, "liability", "Under each object, you'll see <em>who pays</em>. The country that launched it is liable for any damage it does on the ground."],
+    [32.2, "live", "Press <em>Am I under one?</em> and Fallen checks whether anything coming down will pass near you."],
+    [37.7, "ground", "Scroll down to see what has already landed. <em>106 pieces</em> found on the ground since 1962, each one linked to its source."],
+    [46.7, "missing", "Then look at the map of missing finds. <em>Dark orange</em> means debris almost certainly came down there, and nobody recorded it."],
+    [54.6, "accuracy", "And every forecast on this site is saved and checked against what actually happened. <em>Even when we get it wrong.</em>"],
+    [61.2, "how", "Everything here is public data. Nothing is hidden. <em>Look for yourself.</em>"],
+  ];
+  const TRACKS = { story: ["audio/fallen-story.mp3", STORY], how: ["audio/fallen-how.mp3", HOW] };
+  let LINES = STORY;
+  let cur = -1, glowEl = null;
+  function show(k) {
+    if (k === cur) return; cur = k;
+    const [, target, html] = LINES[k];
+    cap.innerHTML = html; num.textContent = (k + 1) + " / " + LINES.length;
+    const el = document.getElementById(target); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (glowEl) glowEl.classList.remove("speaking-glow"); glowEl = el && el.querySelector(".stats, .stage, .mapcard, .pair, .iceberg"); if (glowEl) glowEl.classList.add("speaking-glow");
+  }
+  const at = t => { let k = 0; for (let n = 0; n < LINES.length; n++) if (t >= LINES[n][0]) k = n; return k; };
+  au.addEventListener("timeupdate", () => { show(at(au.currentTime)); if (au.duration) bar.style.width = (au.currentTime / au.duration * 100) + "%"; });
+  au.addEventListener("play", () => { pp.textContent = "Pause"; });
+  au.addEventListener("pause", () => { pp.textContent = "Play"; });
+  au.addEventListener("ended", () => setTimeout(close, 1200));
+  function close() { au.pause(); tour.classList.remove("on"); if (glowEl) glowEl.classList.remove("speaking-glow"); cur = -1; }
+  function start(name) {
+    const [src, lines] = TRACKS[name]; LINES = lines; cur = -1;
+    if (!au.src.endsWith(src)) au.src = src; else au.currentTime = 0;
+    tour.classList.add("on"); show(0); au.play().catch(() => { pp.textContent = "Play"; });
+  }
+  btn.onclick = () => start("story");
+  if (btnHow) btnHow.onclick = () => start("how");
+  pp.onclick = () => au.paused ? au.play() : au.pause();
+  document.getElementById("tour-next").onclick = () => { const k = Math.min(LINES.length - 1, at(au.currentTime) + 1); au.currentTime = LINES[k][0] + .05; if (au.paused) au.play(); };
+  document.getElementById("tour-x").onclick = close;
+  addEventListener("keydown", e => { if (e.key === "Escape" && tour.classList.contains("on")) close(); });
 })();
 </script>
 </body>
