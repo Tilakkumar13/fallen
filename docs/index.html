@@ -64,6 +64,23 @@ a { color: var(--link-dark); text-decoration: none; } a:hover { text-decoration:
 .sky-sec .arrow { color: var(--on-dark-2); font-weight: 600; margin: 0 .15em; }
 .sky-note { color: #86868b; font-size: 14px; line-height: 1.5; margin: 14px 0 0; max-width: 60em; }
 .falls { margin-top: 70px; }
+.crash { margin-top: 70px; }
+.crash h3 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.1; font-weight: 700; letter-spacing: -.005em; margin: 0; text-wrap: balance; }
+.crash .chart { margin-top: 30px; border-radius: 28px; background: var(--card-dark); padding: 28px 28px 20px; }
+.crash .chart h4 { margin: 0 0 4px; font-size: 17px; font-weight: 600; } .crash .chart .sub { color: var(--on-dark-2); font-size: 14px; margin: 0 0 22px; }
+.crash .bars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: end; height: 240px; }
+.crash .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 8px; }
+.crash .bar .v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.crash .bar i { display: block; flex: 0 0 auto; height: calc(var(--h) * 1.6px); width: 100%; max-width: 72px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #ff8a3d, #5b2a12); min-height: 4px;
+  transform-origin: bottom; transform: scaleY(0); transition: transform 1.1s var(--ease); }
+.crash .chart.in .bar i { transform: scaleY(1); }
+.crash .bar .k { font-size: 12px; color: var(--on-dark-2); text-align: center; line-height: 1.25; }
+.crash .cclock { margin-top: 20px; border-radius: 28px; background: linear-gradient(135deg, #1f0d09, #161617 60%); padding: 30px; }
+.crash .cclock .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 18px; }
+.crash .cclock .t { font: 800 clamp(36px, 4.6vw, 60px)/1 var(--sans); letter-spacing: -.03em; } .crash .cclock .t small { font-size: .42em; font-weight: 600; color: var(--on-dark-2); }
+.crash .cclock p { color: var(--on-dark-2); margin: 10px 0 0; font-size: 16px; }
+.crash .cclock .q { color: #fff; }
+@media (max-width: 760px) { .crash .bars { height: 200px; gap: 6px; } .crash .bar i { height: calc(var(--h) * 1.25px); } .crash .bar .v { font-size: 11px; } .crash .bar .k { font-size: 10px; } .crash .cclock .row { grid-template-columns: minmax(0, 1fr); } }
 .falls h3 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.1; font-weight: 700; letter-spacing: -.005em; margin: 0; text-wrap: balance; }
 .falls .math { margin-top: 20px; border-radius: 28px; background: linear-gradient(135deg, #1f1209, #161617 55%); padding: 30px; }
 .falls .math .eq { font: 700 clamp(24px, 3.4vw, 40px)/1.15 var(--sans); letter-spacing: -.02em; }
@@ -444,6 +461,33 @@ footer .row { display: flex; justify-content: space-between; gap: 18px; flex-wra
     <p class="eyebrow">The sky is next</p>
     <h2 class="section-title">A million more.</h2>
     <p class="lede">On 25 November 2026 the FCC gave SpaceX conditional approval for Starmind: up to a million satellites running AI data centres in orbit, between 500 and 2,000 km up. About <span class="num" id="sky-now">16,000</span> active satellites are in orbit today, every one of them on this site's live map. The FCC skipped a full environmental review.</p>
+
+    <div class="crash">
+      <p class="eyebrow">Collision risk</p>
+      <h3>Dodging, all day, every day.</h3>
+      <p class="lede">Every time two objects might collide, a satellite has to fire its thrusters and move. SpaceX reports how often its Starlink satellites do this. The number keeps climbing, and that's with about ten thousand of them, not a million.</p>
+      <div class="chart" id="crash-chart">
+        <h4>Starlink collision-avoidance manoeuvres, per six months</h4>
+        <p class="sub">From SpaceX's own reports to the FCC. The report for June to November 2024 isn't included because we couldn't confirm its figure.</p>
+        <div class="bars">
+          <div class="bar"><span class="v">25,299</span><i style="--h:12.2"></i><span class="k">Dec 22 to<br>May 23</span></div>
+          <div class="bar"><span class="v">24,410</span><i style="--h:11.8"></i><span class="k">Jun to<br>Nov 23</span></div>
+          <div class="bar"><span class="v">~50,000</span><i style="--h:24.1"></i><span class="k">Dec 23 to<br>May 24</span></div>
+          <div class="bar"><span class="v">144,404</span><i style="--h:69.7"></i><span class="k">Dec 24 to<br>May 25</span></div>
+          <div class="bar"><span class="v">148,696</span><i style="--h:71.8"></i><span class="k">Jun to<br>Nov 25</span></div>
+          <div class="bar"><span class="v">207,152</span><i style="--h:100"></i><span class="k">Dec 25 to<br>May 26</span></div>
+        </div>
+      </div>
+      <div class="cclock">
+        <h4 style="margin:0;font-size:17px;font-weight:600">The CRASH Clock: if every satellite stopped dodging, how long until a catastrophic collision?</h4>
+        <div class="row">
+          <div><div class="t">164 <small>days</small></div><p>in 2018.</p></div>
+          <div><div class="t grad">5.5 <small>days</small></div><p>in June 2025. A big solar storm that blinds tracking or knocks out manoeuvres could take that away.</p></div>
+          <div><div class="t">? </div><p class="q">With a million more. Close approaches grow with the square of the number of satellites sharing the same space, so 60 times more satellites could mean thousands of times more near misses. No one has published the number yet.</p></div>
+        </div>
+      </div>
+      <p class="sky-note">Sources: <a href="https://arxiv.org/abs/2512.09643">Thiele, Heiland, Boley and Lawler, "An Orbital House of Cards" (CRASH Clock)</a> · <a href="https://space.com/space-exploration/satellites/every-spacex-starlink-satellite-has-to-dodge-a-collision-almost-weekly-and-experts-fear-the-worst">Space.com on SpaceX's 2026 report</a> · <a href="https://www.spaceintelreport.com/spacex-148696-starlink-collision-maneuvers-in-6-months-ending-nov-30-continued-issues-with-operators-slipshod-reporting/">Space Intel Report, Nov 2025</a> · <a href="https://www.space.com/spacex-starlink-collision-avoidance-maneuver-growth-stalls">Space.com, 2023 reports</a> · <a href="https://www.space.com/spacex-starlink-50000-collision-avoidance-maneuvers-space-safety">Space.com, 2024 report</a></p>
+    </div>
 
     <div class="falls">
       <p class="eyebrow">What falls back</p>
@@ -1002,6 +1046,7 @@ function accuracy(track) {
 
 // ---- the sky is next
 function skySection(track) {
+  const ch = $("crash-chart"); if (ch) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { ch.classList.add("in"); o.disconnect(); } }, { threshold: .3 }).observe(ch);
   $("sky-now").textContent = (Math.round(SKY.length / 1000) * 1000).toLocaleString("en");
   const since = Date.now() - 30 * 864e5; $("falls-30").textContent = Object.values(track.objects || {}).filter(o => o.final && Date.parse(o.final.t) > since).length;
 }
