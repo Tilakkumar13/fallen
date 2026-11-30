@@ -172,6 +172,20 @@ a { color: var(--link-dark); text-decoration: none; } a:hover { text-decoration:
 .tg { display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 980px; border: 0; background: rgba(28,28,30,.78);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer; font: 500 13px var(--sans); color: #8e8e93; }
 .tg[aria-pressed="true"] { color: var(--on-dark); }
+/* map controls and hints */
+.mapctl { position: absolute; z-index: 1000; right: 16px; bottom: 36px; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden;
+  background: rgba(28,28,30,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+.mapctl button { width: 40px; height: 40px; border: 0; background: none; color: var(--on-dark); font: 500 20px/1 var(--sans); cursor: pointer; }
+.mapctl button + button { border-top: 1px solid rgba(255,255,255,.08); }
+.mapctl button:hover { background: rgba(255,255,255,.08); }
+.mapctl button.rs { font-size: 15px; }
+.maphint { position: absolute; z-index: 1001; left: 50%; bottom: 40px; transform: translate(-50%, 8px); padding: 9px 16px; border-radius: 980px; pointer-events: none;
+  background: rgba(28,28,30,.9); color: var(--on-dark); font: 500 14px var(--sans); white-space: nowrap; opacity: 0; transition: opacity .25s, transform .25s; }
+.maphint.on { opacity: 1; transform: translate(-50%, 0); }
+.mapdone { position: absolute; z-index: 1001; left: 16px; bottom: 36px; border: 0; border-radius: 980px; padding: 10px 18px; background: var(--fire); color: #000;
+  font: 600 14px var(--sans); cursor: pointer; }
+.mapdone[hidden] { display: none; }
+@media (pointer: coarse) { .mapctl { display: none; } }   /* phones pinch to zoom */
 .tg i { width: 8px; height: 8px; border-radius: 50%; display: block; opacity: .35; } .tg[aria-pressed="true"] i { opacity: 1; }
 .clock { position: absolute; z-index: 1000; left: 16px; bottom: 14px; font: 500 12px var(--mono); color: #8e8e93; }
 .panel { position: absolute; z-index: 1000; top: 16px; left: 16px; bottom: 44px; width: 372px; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
@@ -367,7 +381,7 @@ footer .row { display: flex; justify-content: space-between; gap: 18px; flex-wra
 <section class="app" id="live">
   <div class="wide">
     <div class="head"><p class="eyebrow">Live map</p><h2 class="section-title">Watch it happen.</h2>
-      <p class="lede" style="margin-inline:auto">Every active satellite in real time, on a globe lit by today's sun. Drag to spin, scroll to zoom, and pick anything orange to see where it can fall.</p></div>
+      <p class="lede" style="margin-inline:auto">Every active satellite in real time, on a globe lit by today's sun. Drag to spin, pinch or use + and − to zoom, and pick anything orange to see where it can fall.</p></div>
     <div class="stage">
       <div id="map" role="application" aria-label="Live map of satellites, objects coming down and debris found on the ground"></div>
       <div class="layers" role="group" aria-label="Map layers">
@@ -700,18 +714,55 @@ document.querySelectorAll("[data-sun]").forEach(b => b.onclick = () => sunMode(b
 sunMode("live");
 viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(40, 15, 1.55e7) });
 
+// ---- a map that doesn't steal the page's scroll (the same pattern as embedded Google Maps)
+const MAPHOME = C.Cartesian3.fromDegrees(40, 15, 1.55e7);
+const mapUi = (() => {
+  const m = $("map"), stage = m.parentElement, hint = document.createElement("div"); hint.className = "maphint"; hint.setAttribute("role", "status"); m.appendChild(hint);
+  const key = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl", coarse = matchMedia("(pointer: coarse)").matches;
+  let ht = 0, active = !coarse;
+  const say = (t, ms = 1600) => { hint.textContent = t; hint.classList.add("on"); clearTimeout(ht); if (ms) ht = setTimeout(() => hint.classList.remove("on"), ms); };
+  const quiet = () => { clearTimeout(ht); hint.classList.remove("on"); };
+  // mouse wheel: scroll the page; zoom only with the modifier key or a trackpad pinch (which arrives with ctrlKey)
+  m.addEventListener("wheel", e => { if (e.ctrlKey || e.metaKey) return; e.stopImmediatePropagation(); say(`Hold ${key} and scroll to zoom`); }, { capture: true, passive: true });
+  // zoom and reset buttons
+  const ctl = document.createElement("div"); ctl.className = "mapctl";
+  ctl.innerHTML = '<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button" class="rs" aria-label="Reset the view">⟲</button>';
+  m.appendChild(ctl);
+  const [zi, zo, rs] = ctl.querySelectorAll("button"), cam = () => viewer.camera.positionCartographic.height;
+  zi.onclick = () => { viewer.camera.zoomIn(Math.max(0, Math.min(cam() * .4, cam() - 3e5))); scene.requestRender(); };
+  zo.onclick = () => { viewer.camera.zoomOut(Math.min(cam() * .6, 4.4e7 - cam())); scene.requestRender(); };
+  rs.onclick = () => viewer.camera.flyTo({ destination: MAPHOME, duration: 1.2 });
+  // phones: one finger scrolls the page; a tap on the globe unlocks it, "Done" locks it again
+  if (coarse) {
+    const done = document.createElement("button"); done.type = "button"; done.className = "mapdone"; done.textContent = "Done"; done.hidden = true; m.appendChild(done);
+    const lock = on => { active = on; done.hidden = !on; const c = m.querySelector("canvas"); if (c) c.style.touchAction = on ? "none" : "pan-y";
+      if (on) quiet(); else say("Tap the globe to explore it", 0); };
+    let start = null;
+    const stop = e => { if (e.pointerType === "touch" && !active) e.stopImmediatePropagation(); };
+    m.addEventListener("pointerdown", e => { if (e.pointerType !== "touch" || active) return; e.stopImmediatePropagation(); start = [e.clientX, e.clientY, performance.now()]; }, true);
+    m.addEventListener("pointermove", stop, true);
+    m.addEventListener("pointerup", e => { if (e.pointerType !== "touch" || active) return; e.stopImmediatePropagation();
+      if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 10 && performance.now() - start[2] < 500) lock(true); start = null; }, true);
+    m.addEventListener("pointercancel", stop, true);
+    done.onclick = () => lock(false);
+    setTimeout(() => lock(false), 0);
+  }
+  return { say, quiet };
+})();
+
 const skyPts = scene.primitives.add(new C.PointPrimitiveCollection());
 const fallPts = scene.primitives.add(new C.PointPrimitiveCollection());
 const foundPts = scene.primitives.add(new C.PointPrimitiveCollection());
 const pathSrc = new C.CustomDataSource("path"); viewer.dataSources.add(pathSrc);
 const ecef = (rec, when, gmst) => { const pv = satellite.propagate(rec, when); if (!pv || !pv.position) return null; const f = satellite.eciToEcf(pv.position, gmst);
   return new C.Cartesian3(f.x * 1000, f.y * 1000, f.z * 1000); };
-const SAT = C.Color.fromCssColorString("#9cc4ff").withAlpha(.85), FIRE = C.Color.fromCssColorString("#ff8a3d"), HOT = C.Color.fromCssColorString("#ffe2c2");
+const SAT = C.Color.fromCssColorString("#9cc4ff").withAlpha(.38), FIRE = C.Color.fromCssColorString("#ff8a3d"), HOT = C.Color.fromCssColorString("#ffe2c2"), DIM = C.Color.fromCssColorString("#ff8a3d").withAlpha(.3);
 let tick = function () {
   const now = new Date(), g = satellite.gstime(now); $("clock").textContent = now.toISOString().slice(0, 19).replace("T", " ") + " UTC";
   if (show.sky) SKY.forEach((s, k) => { const p = ecef(s, now, g); const pt = skyPts.get(k); if (p) { pt.position = p; pt.show = true; } else pt.show = false; });
   LIVE.forEach((o, k) => { o._pos = subpoint(o._rec, now); const p = ecef(o._rec, now, g); const pt = fallPts.get(k); if (p) { pt.position = p; pt.show = show.fall; }
-    pt.pixelSize = o === sel ? 16 : 10; pt.outlineWidth = o === sel ? 3 : 2; });
+    pt.pixelSize = o === sel ? 18 : 10; pt.outlineWidth = o === sel ? 3 : 2;
+    pt.color = !sel || o === sel ? FIRE : DIM; pt.outlineColor = !sel || o === sel ? HOT : DIM; });
   document.querySelectorAll("[data-cd]").forEach(el => el.textContent = countdown(LIVE[+el.dataset.cd]));
   scene.requestRender();
 };
@@ -725,9 +776,10 @@ let listView = function () {
     <span class="sub">${peopleLine(o)}</span></li>`).join("")}</ul>`;
   $("v-down").querySelectorAll(".item").forEach(li => { const go = () => detail(LIVE[+li.dataset.i]); li.onclick = go; li.onkeydown = e => { if (e.key === "Enter") go(); }; });
 };
+let firstHint = true;
 const ring = (lat) => { const a = []; for (let lo = -180; lo <= 180; lo += 2) a.push(lo, lat); return C.Cartesian3.fromDegreesArray(a); };
 let detail = function (o, fly = true) {
-  sel = o; tab("down"); clearPath();
+  sel = o; firstHint = false; mapUi.quiet(); tab("down"); clearPath();
   const e = o.exposure, lim = e.mode === "band" ? e.lat_limit : Math.round(Math.min(o.inc, 180 - o.inc) * 10) / 10;
   for (const s of [lim, -lim]) pathSrc.entities.add({ polyline: { positions: ring(s), width: 1.5, arcType: C.ArcType.RHUMB,
     material: new C.PolylineDashMaterialProperty({ color: FIRE.withAlpha(.7), dashLength: 14 }) } });
@@ -966,7 +1018,8 @@ function skySection(track) {
     $("n-sky").textContent = SKY.length.toLocaleString("en"); $("n-fall").textContent = LIVE.length; $("n-found").textContent = HIST.points.length;
     try { missingMap(world); } catch (e) { console.warn("missing map", e); }
     try { liabilitySection(); } catch (e) { console.warn("liability", e); }
-    buildPoints(); tick(); listView(); foundView(); landing(); accuracy(track); setInterval(tick, 1000);
+    buildPoints(); tick(); listView();
+    if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => firstHint && mapUi.say("Click an orange dot to see where it can fall", 6000), 1500); foundView(); landing(); accuracy(track); setInterval(tick, 1000);
     try { skySection(track); } catch (e) { console.warn("sky", e); }
     setTimeout(() => $("loader").classList.add("done"), 400);
     try { globe(dots); } catch (e) { console.warn("globe", e); }
