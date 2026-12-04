@@ -21,6 +21,7 @@ jobs:
           restore-keys: celestrak-
       - run: pip install sgp4==2.24 numpy
       - run: python pipeline/update.py
+      - run: python pipeline/watch.py docs/data/watch.json || echo watch skipped
       - name: Commit new data
         run: |
           git config user.name "fallen-bot"
