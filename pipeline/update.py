@@ -1,6 +1,6 @@
 """Fallen: refresh what is coming down, where it can fall, and who lives under it.
 
-  python pipeline/update.py              # online: CelesTrak + Aerospace Corporation (run by the scheduled GitHub Action)
+  python pipeline/update.py              # online: CelesTrak, Space-Track TIP messages and Aerospace Corporation (run by the scheduled GitHub Action)
   python pipeline/update.py --offline    # test with local files in raw/
 
 Writes docs/data/live.json (objects coming down, with path, countries and people) and docs/data/sky.tle
@@ -113,6 +113,32 @@ def aerospace_all(pages=4):
     return out
 
 
+def spacetrack_tip():
+    """US Space Force Tracking and Impact Prediction (TIP) messages from Space-Track.org: NORAD id -> (time UTC, half-window hours).
+    Needs a free Space-Track account in the SPACETRACK_USER and SPACETRACK_PASS secrets; without them this returns nothing."""
+    user, pw = os.environ.get("SPACETRACK_USER"), os.environ.get("SPACETRACK_PASS")
+    if not user or not pw:
+        print("no Space-Track login set; skipping TIP messages"); return {}
+    import http.cookiejar, urllib.parse
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    op.addheaders = list(UA.items())
+    op.open("https://www.space-track.org/ajaxauth/login", urllib.parse.urlencode({"identity": user, "password": pw}).encode(), timeout=60).read()
+    q = "https://www.space-track.org/basicspacedata/query/class/tip/DECAY_EPOCH/%3Enow-1/orderby/MSG_EPOCH%20desc/format/json"
+    rows = json.loads(op.open(q, timeout=60).read().decode())
+    out, now = {}, datetime.now(timezone.utc)
+    for r in rows:                                   # newest message first, so the first one per object wins
+        try:
+            nid = int(r["NORAD_CAT_ID"])
+            t = datetime.fromisoformat(r["DECAY_EPOCH"].replace(" ", "T")).replace(tzinfo=timezone.utc)
+            half = max(.1, float(r.get("WINDOW") or 0) / 60)           # TIP gives the window as plus or minus minutes
+        except Exception:
+            continue
+        if nid not in out and t + timedelta(hours=half) > now: out[nid] = (t, half)
+    try: op.open("https://www.space-track.org/ajaxauth/logout", timeout=30).read()
+    except Exception: pass
+    return out
+
+
 def gmst(jd_ut1):
     t = (jd_ut1 - 2451545.0) / 36525.0
     g = 67310.54841 + (876600 * 3600 + 8640184.812866) * t + 0.093104 * t * t - 6.2e-6 * t ** 3
@@ -200,9 +226,10 @@ def exposure_band(inc):
 ISO = lambda t: t.isoformat().replace("+00:00", "Z")
 
 
-def record(track, nid, name, typ, now, aero, ours):
+def record(track, nid, name, typ, now, aero, ours, tip=None):
     o = track.setdefault(str(nid), {"name": name, "type": typ, "aero": [], "ours": [], "final": None})
-    for key, val in (("aero", aero), ("ours", ours)):
+    o.setdefault("tip", [])
+    for key, val in (("aero", aero), ("ours", ours), ("tip", tip)):
         if not val or val[0] is None: continue
         row = [ISO(now), ISO(val[0]), round(val[1], 1)]
         if not o[key] or o[key][-1][1] != row[1]: o[key].append(row)
@@ -222,7 +249,7 @@ def close_out(track, cat, offline):
     """Objects that have come down: store the best public re-entry time."""
     for nid, o in track.items():
         if o.get("final"): continue
-        last = (o["aero"] or o["ours"] or [[None, None]])[-1][1]
+        last = (o["aero"] or o.get("tip") or o["ours"] or [[None, None]])[-1][1]
         if not last or datetime.fromisoformat(last.replace("Z", "+00:00")) > datetime.now(timezone.utc) - timedelta(hours=2): continue
         c = cat.get(int(nid), {})
         fin = None
@@ -243,7 +270,7 @@ def main():
     raw = os.path.join(os.path.dirname(ROOT), "raw")
     if a.offline:
         sky = {}; [sky.update(parse_tle(open(os.path.join(raw, f)).read())) for f in ("stations.tle", "starlink.tle")]
-        decaying, preds = {}, {}
+        decaying, preds, tips = {}, {}, {}
         satcat_text = open(os.path.join(raw, "satcat.csv")).read()
     else:
         try:
@@ -258,7 +285,10 @@ def main():
         try: preds = aerospace_all()
         except Exception as e: print("no Aerospace predictions:", e); preds = {}
         print(f"Aerospace predictions: {len(preds)}")
-        for nid in [k for k in preds if k not in sky and k not in decaying][:80]:
+        try: tips = spacetrack_tip()
+        except Exception as e: print("no Space-Track TIP messages:", e); tips = {}
+        print(f"Space-Track TIP predictions: {len(tips)}")
+        for nid in [k for k in {**tips, **preds} if k not in sky and k not in decaying][:80]:
             try: decaying.update(parse_tle(get(f"{CT}?CATNR={nid}&FORMAT=tle")))
             except Exception: pass
     cat = {int(r["NORAD_CAT_ID"]): r for r in csv.DictReader(io.StringIO(satcat_text))}
@@ -270,7 +300,7 @@ def main():
         n = sat.no_kozai * 1440 / (2 * math.pi)                        # rev/day
         a_km = (398600.4418 / (n * 2 * math.pi / 86400) ** 2) ** (1 / 3)
         per = a_km * (1 - sat.ecco) - R_E
-        if nid in preds or nid in decaying or per < 230:
+        if nid in preds or nid in tips or nid in decaying or per < 230:
             cands.append((per, nid, name, l1, l2, sat))
     cands.sort()
     tpath = os.path.join(OUT, "track.json")
@@ -289,11 +319,13 @@ def main():
             ours_half = None
         if nid in preds:
             t0, half = preds[nid]; src = {"label": "The Aerospace Corporation", "url": f"https://aerospace.org/reentries/{nid}"}
+        elif nid in tips:
+            t0, half = tips[nid]; src = {"label": "US Space Force TIP message, via Space-Track.org", "url": "https://www.space-track.org"}
         else:
             t0, half = ours, ours_half
             if t0 is None or t0 < now: continue
             src = {"label": "Our estimate: SGP4 with the TLE drag term, corrected against our own track record", "url": None}
-        record(track, nid, name, c.get("OBJECT_TYPE"), now, (t0, half) if nid in preds else None, (ours, ours_half) if ours else None)
+        record(track, nid, name, c.get("OBJECT_TYPE"), now, (t0, half) if nid in preds else None, (ours, ours_half) if ours else None, tips.get(nid))
         if t0 + timedelta(hours=half) < now: continue
         inc = sat.inclo * 180 / math.pi
         exp = exposure_path(sat, t0, half) if half <= 12 else exposure_band(inc)
@@ -310,7 +342,7 @@ def main():
     started = (json.load(open(tpath)).get("started") if os.path.exists(tpath) else None) or ISO(now)
     json.dump({"started": started, "updated": ISO(now), "objects": track}, open(tpath, "w"), separators=(",", ":"))
     os.makedirs(OUT, exist_ok=True)
-    json.dump({"updated": now.isoformat().replace("+00:00", "Z"), "predictions_from_aerospace": len(preds), "objects": live},
+    json.dump({"updated": now.isoformat().replace("+00:00", "Z"), "predictions_from_aerospace": len(preds), "predictions_from_spacetrack": len(tips), "objects": live},
               open(os.path.join(OUT, "live.json"), "w"), separators=(",", ":"))
     with open(os.path.join(OUT, "sky.tle"), "w") as f:
         for nid, (name, l1, l2) in allobj.items():
