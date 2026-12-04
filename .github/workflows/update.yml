@@ -21,6 +21,9 @@ jobs:
           restore-keys: celestrak-
       - run: pip install sgp4==2.24 numpy
       - run: python pipeline/update.py
+        env:
+          SPACETRACK_USER: ${{ secrets.SPACETRACK_USER }}
+          SPACETRACK_PASS: ${{ secrets.SPACETRACK_PASS }}
       - run: python pipeline/watch.py docs/data/watch.json || echo watch skipped
       - name: Commit new data
         run: |
